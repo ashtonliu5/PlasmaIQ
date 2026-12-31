@@ -14,12 +14,18 @@ st.markdown("""<style>
 [data-testid="stSidebar"]{border-right:1px solid #dde6ed}
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"]{padding-top:2rem}
 [data-testid="stMetric"],[data-testid="stPlotlyChart"]{background:white;border-radius:14px;border:1px solid #dfe7ec;overflow:hidden}
-[data-testid="stMetric"]{padding:14px 18px}
+/* Keep fixed white cards readable when the browser prefers dark mode. */
+[data-testid="stMetric"]{padding:14px 18px;color-scheme:light}
+[data-testid="stMetric"],[data-testid="stMetric"] *{
+ color:#112D42 !important;
+ -webkit-text-fill-color:#112D42 !important;
+}
+[data-testid="stPlotlyChart"]{color-scheme:light}
 [data-testid="stMetricValue"]{font-weight:640;font-size:1.65rem}
 h1{letter-spacing:-1.2px;font-size:2rem;padding-top:.1rem}
 h3{font-size:1.15rem}
 .over{color:#00796e;font-weight:750;font-size:11px;letter-spacing:1.8px;margin-bottom:4px}
-.brand{font-size:30px;font-weight:800;letter-spacing:-1.4px;color:#153951}
+.brand{font-size:30px;font-weight:800;letter-spacing:-1.4px;color:inherit}
 [data-testid="stSidebar"] [role="radiogroup"] label{padding:5px 0}
 </style>""",unsafe_allow_html=True)
 @st.cache_data
@@ -57,12 +63,12 @@ def metrics(*pairs):
     for col,(k,v) in zip(st.columns(len(pairs)),pairs):
         col.metric(k,v)
 def plot(fig,title,height=370,margin=None):
-    fig.update_layout(template='plotly_white',title=dict(text=title,font_size=16,x=.045),
+    fig.update_layout(template='plotly_white',paper_bgcolor='white',plot_bgcolor='white',title=dict(text=title,font_size=16,x=.045),
         margin=margin or dict(t=62,b=50,l=65,r=24),height=height,font=dict(color=navy),
-        legend=dict(orientation='h',y=-.22),hoverlabel=dict(bgcolor='white'))
+        legend=dict(orientation='h',y=-.22),hoverlabel=dict(bgcolor='white',font_color=navy))
     fig.update_xaxes(gridcolor='#eaf0f4',zeroline=False)
     fig.update_yaxes(gridcolor='#eaf0f4',zeroline=False)
-    st.plotly_chart(fig,use_container_width=True,config={'displaylogo':False,'responsive':True})
+    st.plotly_chart(fig,theme=None,use_container_width=True,config={'displaylogo':False,'responsive':True})
 def export(df,name):
     st.download_button('Export CSV',df.to_csv(index=False).encode(),name+'.csv','text/csv')
 def mapview(d,col,title,mode='depth',rings=False):
